@@ -23,18 +23,35 @@ IndiaAQI-Forecast is a comprehensive air quality prediction system that leverage
 
 ```
 IndiaAQI-Forecast/
-├── data/                          # Data directory
-│   ├── city_day.csv              # Daily city-wise AQI (Kaggle)
-│   ├── city_hour.csv             # Hourly city-wise AQI (Kaggle)
+├── scripts/
+│   ├── data_collection/           # Data acquisition scripts
+│   │   ├── data_creation.py       # Real-time AQI data (WAQI API)
+│   │   ├── fetch_historical_aqi.py # Historical AQI (OpenAQ)
+│   │   ├── fetch_weather_data.py  # Weather data (Open-Meteo)
+│   │   └── download_kaggle_data.py # Kaggle dataset downloader
+│   ├── preprocessing/             # Data cleaning & feature engineering
+│   │   ├── clean_gov_data.py      # GOV_DATA cleaning pipeline
+│   │   └── combine_data.py        # Data merging & feature engineering
+│   └── eda/                       # Exploratory Data Analysis
+│       └── eda_analysis.py        # Comprehensive EDA with visualizations
+├── data/                          # Kaggle datasets
+│   ├── city_day.csv              # Daily city-wise AQI (29,531 records)
+│   ├── city_hour.csv             # Hourly city-wise AQI (707,875 records)
 │   ├── station_day.csv           # Daily station-wise data
+│   ├── station_hour.csv          # Hourly station-wise data
 │   ├── stations.csv              # Station metadata
-│   └── india_aqi_combined_dataset.csv  # Processed ML-ready dataset
-├── data_creation.py              # Real-time AQI data collection (WAQI API)
-├── fetch_historical_aqi.py       # Historical AQI from OpenAQ
-├── fetch_weather_data.py         # Weather data from Open-Meteo
-├── download_kaggle_data.py       # Kaggle dataset downloader
-├── combine_data.py               # Data pipeline & feature engineering
+│   └── india_aqi_combined_dataset.csv  # Processed ML-ready dataset (61 features)
+├── GOV_DATA/                      # Government real-time data
+│   ├── gov_data_cleaned.csv      # Cleaned long format (3,284 records)
+│   ├── gov_data_pivoted.csv      # Wide format (494 stations)
+│   └── gov_data_normalized.csv   # Normalized ML-ready data
+├── plots/                         # EDA visualizations (20 plots)
+│   ├── 01_pollutant_distributions.png
+│   ├── 02_aqi_distribution.png
+│   ├── ...
+│   └── 20_state_pollutant_heatmap.png
 ├── .env                          # Environment variables (API keys)
+├── .env.example                  # Environment template
 ├── .gitignore                    # Git ignore file
 ├── requirements.txt              # Python dependencies
 └── README.md                     # This file
@@ -46,9 +63,20 @@ IndiaAQI-Forecast/
 | Source | Records | Date Range | Parameters |
 |--------|---------|------------|------------|
 | Kaggle CPCB | 29,531 daily | 2015-2020 | All pollutants + AQI |
+| GOV_DATA (CPCB) | 3,284 records | Real-time | 7 pollutants, 494 stations |
 | OpenAQ | Variable | 2014-present | PM2.5, PM10, NO₂, SO₂, CO, O₃ |
 | Open-Meteo | Daily | 2014-present | Temperature, Humidity, Wind, Pressure |
 | WAQI API | Real-time | Current | Live AQI + Forecasts |
+
+### Key Statistics
+| Metric | Value |
+|--------|-------|
+| States Covered | 31 |
+| Cities Covered | 256 |
+| Monitoring Stations | 494 |
+| AQI Range | 30 - 477 |
+| Mean AQI | 263.8 ± 128.8 |
+| Dominant Pollutant | PM2.5 (90.5%) |
 
 ### AQI Parameters
 | Parameter | Description | Unit |
@@ -57,9 +85,10 @@ IndiaAQI-Forecast/
 | PM2.5 | Fine particulate matter (≤2.5µm) | µg/m³ |
 | PM10 | Respirable particulate matter (≤10µm) | µg/m³ |
 | O₃ | Ground-level ozone | ppb |
-| CO | Carbon monoxide | ppb |
-| NO₂ | Nitrogen dioxide | ppb |
-| SO₂ | Sulfur dioxide | ppb |
+| CO | Carbon monoxide | mg/m³ |
+| NO₂ | Nitrogen dioxide | µg/m³ |
+| SO₂ | Sulfur dioxide | µg/m³ |
+| NH₃ | Ammonia | µg/m³ |
 
 ### Weather Parameters
 | Parameter | Description | Unit |
@@ -81,7 +110,7 @@ IndiaAQI-Forecast/
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/YOUR_USERNAME/IndiaAQI-Forecast.git
+   git clone https://github.com/sparsh-karna/IndiaAQI-Forecast.git
    cd IndiaAQI-Forecast
    ```
 
@@ -102,16 +131,22 @@ IndiaAQI-Forecast/
    # Edit .env with your API keys
    ```
 
-5. **Download data**
+5. **Run data pipeline**
    ```bash
    # Download Kaggle dataset (requires Kaggle API setup)
-   python download_kaggle_data.py
+   python scripts/data_collection/download_kaggle_data.py
    
    # Fetch weather data
-   python fetch_weather_data.py
+   python scripts/data_collection/fetch_weather_data.py
+   
+   # Clean government data
+   python scripts/preprocessing/clean_gov_data.py
    
    # Combine all data sources
-   python combine_data.py
+   python scripts/preprocessing/combine_data.py
+   
+   # Run EDA analysis
+   python scripts/eda/eda_analysis.py
    ```
 
 ## 🔑 API Keys
@@ -124,7 +159,31 @@ Get your free token at: https://aqicn.org/data-platform/token/
 2. Click "Create New Token"
 3. Place `kaggle.json` in `~/.kaggle/`
 
-## 📈 ML Pipeline
+## 📈 EDA Insights
+
+### Key Correlations
+| Correlation | Value |
+|-------------|-------|
+| PM2.5 ↔ AQI | 0.906 |
+| PM10 ↔ AQI | 0.782 |
+| PM2.5 ↔ PM10 | 0.915 |
+
+### Geographic Analysis
+- **Most Polluted State**: Delhi
+- **Least Polluted State**: Meghalaya
+- **Most Polluted City**: Noida
+
+### AQI Distribution
+| Category | Stations |
+|----------|----------|
+| Very Poor | 141 |
+| Moderate | 129 |
+| Severe | 99 |
+| Satisfactory | 63 |
+| Poor | 59 |
+| Good | 3 |
+
+## 📊 ML Pipeline
 
 ### Models
 - **LSTM/GRU**: Captures temporal patterns and seasonality
@@ -135,29 +194,31 @@ Get your free token at: https://aqicn.org/data-platform/token/
 - **Temporal**: year, month, day_of_week, season, is_diwali_period
 - **Lag Features**: AQI_lag_1, AQI_lag_7, AQI_lag_30
 - **Rolling Statistics**: rolling_mean_7, rolling_std_14, rolling_mean_30
+- **Normalized**: Min-Max and Z-Score normalized pollutant values
 
 ## 🏙️ Cities Covered
 
-Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Ahmedabad, Pune, Jaipur, Lucknow, Kanpur, Nagpur, Patna, Bhopal, Indore, Visakhapatnam, and 30+ more cities.
+Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Ahmedabad, Pune, Jaipur, Lucknow, Kanpur, Nagpur, Patna, Bhopal, Indore, Visakhapatnam, Noida, Gurgaon, Faridabad, Ghaziabad, and 230+ more cities.
 
 ## 📊 AQI Categories (India CPCB Standard)
 
-| AQI Range | Category | Health Impact |
-|-----------|----------|---------------|
-| 0-50 | Good | Minimal |
-| 51-100 | Satisfactory | Minor breathing discomfort |
-| 101-200 | Moderate | Breathing discomfort for sensitive groups |
-| 201-300 | Poor | Breathing discomfort for most people |
-| 301-400 | Very Poor | Respiratory illness on prolonged exposure |
-| 401-500 | Severe | Health alert, serious risk |
+| AQI Range | Category | Color | Health Impact |
+|-----------|----------|-------|---------------|
+| 0-50 | Good | 🟢 | Minimal |
+| 51-100 | Satisfactory | 🟡 | Minor breathing discomfort |
+| 101-200 | Moderate | 🟠 | Breathing discomfort for sensitive groups |
+| 201-300 | Poor | 🔴 | Breathing discomfort for most people |
+| 301-400 | Very Poor | 🟣 | Respiratory illness on prolonged exposure |
+| 401-500 | Severe | 🟤 | Health alert, serious risk |
 
 ## 🛠️ Tech Stack
 
-- **Backend**: Python, FastAPI/Flask, SQLAlchemy
-- **ML**: TensorFlow/Keras, Scikit-learn, SHAP
-- **Frontend**: Streamlit/Dash, Plotly, Folium
-- **Data**: Pandas, NumPy
-- **APIs**: WAQI, OpenAQ, Open-Meteo
+- **Backend**: Python 3.11, FastAPI/Flask
+- **ML/DL**: TensorFlow/Keras, Scikit-learn, SHAP
+- **Data Processing**: Pandas, NumPy, SciPy
+- **Visualization**: Matplotlib, Seaborn, Plotly, Folium
+- **Frontend**: Streamlit (planned)
+- **APIs**: WAQI, OpenAQ, Open-Meteo, Kaggle
 
 ## 📚 References
 
@@ -165,6 +226,7 @@ Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Ahmedabad, Pune, Jaipur, 
 - [Kaggle AQI India Dataset](https://www.kaggle.com/datasets/rohanrao/air-quality-data-in-india)
 - [CPCB Real-time Data](https://app.cpcbccr.com/ccr/)
 - [OpenAQ API](https://openaq.org/)
+- [Open-Meteo Weather API](https://open-meteo.com/)
 
 ## 📄 License
 
