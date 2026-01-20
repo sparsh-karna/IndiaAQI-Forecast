@@ -159,29 +159,105 @@ Get your free token at: https://aqicn.org/data-platform/token/
 2. Click "Create New Token"
 3. Place `kaggle.json` in `~/.kaggle/`
 
-## 📈 EDA Insights
+## 📈 Exploratory Data Analysis (EDA)
 
-### Key Correlations
-| Correlation | Value |
-|-------------|-------|
-| PM2.5 ↔ AQI | 0.906 |
-| PM10 ↔ AQI | 0.782 |
-| PM2.5 ↔ PM10 | 0.915 |
+A comprehensive EDA was performed on the normalized government AQI data, generating 20 visualizations across 7 analysis categories.
 
-### Geographic Analysis
-- **Most Polluted State**: Delhi
-- **Least Polluted State**: Meghalaya
-- **Most Polluted City**: Noida
+### Key Findings
 
-### AQI Distribution
-| Category | Stations |
-|----------|----------|
-| Very Poor | 141 |
-| Moderate | 129 |
-| Severe | 99 |
-| Satisfactory | 63 |
-| Poor | 59 |
-| Good | 3 |
+| Metric | Value |
+|--------|-------|
+| **AQI Range** | 30 - 477 |
+| **Mean AQI** | 263.8 ± 128.8 |
+| **Dominant Pollutant** | PM2.5 (90.5% of stations) |
+| **Most Polluted State** | Delhi |
+| **Least Polluted State** | Meghalaya |
+| **Most Polluted City** | Noida |
+
+### Correlation Analysis
+
+| Correlation | Value | Strength |
+|-------------|-------|----------|
+| PM2.5 ↔ AQI | 0.906 | Very Strong |
+| PM10 ↔ AQI | 0.782 | Strong |
+| PM2.5 ↔ PM10 | 0.915 | Very Strong |
+| NO₂ ↔ AQI | 0.45 | Moderate |
+| CO ↔ AQI | 0.38 | Moderate |
+
+### AQI Category Distribution
+
+| Category | Stations | Percentage |
+|----------|----------|------------|
+| Very Poor | 141 | 28.5% |
+| Moderate | 129 | 26.1% |
+| Severe | 99 | 20.0% |
+| Satisfactory | 63 | 12.8% |
+| Poor | 59 | 11.9% |
+| Good | 3 | 0.6% |
+
+### 📊 EDA Visualizations
+
+All plots are saved in the `plots/` directory. Here's an overview:
+
+#### 1. Distribution Analysis
+| Plot | Description |
+|------|-------------|
+| ![Pollutant Distributions](plots/01_pollutant_distributions.png) | **Pollutant Distributions** - Histograms showing concentration distributions for all 7 pollutants (PM2.5, PM10, NO₂, SO₂, CO, O₃, NH₃) with mean and median markers |
+| ![AQI Distribution](plots/02_aqi_distribution.png) | **AQI Distribution** - Histogram of AQI values and bar chart of AQI categories with color coding |
+| ![KDE Plot](plots/03_pollutant_kde.png) | **Kernel Density Estimation** - Overlayed density plots comparing pollutant concentration distributions |
+
+#### 2. Correlation Analysis
+| Plot | Description |
+|------|-------------|
+| ![Correlation Heatmap](plots/04_correlation_heatmap.png) | **Pollutant Correlation Matrix** - Heatmap showing correlations between pollutants and AQI |
+| ![Full Correlation](plots/05_full_correlation_matrix.png) | **Full Feature Correlation** - Complete 56-feature correlation matrix |
+| ![Pairplot](plots/06_pairplot_pollutants.png) | **Pairplot** - Scatter matrix for PM2.5, PM10, NO₂, and AQI |
+
+#### 3. Geographic Analysis
+| Plot | Description |
+|------|-------------|
+| ![State AQI](plots/07_state_aqi_distribution.png) | **State-wise AQI** - Horizontal bar chart of average AQI by state with standard deviation |
+| ![Top Cities](plots/08_top_polluted_cities.png) | **Top 15 Polluted Cities** - Most polluted cities ranked by average AQI |
+| ![Geographic Scatter](plots/09_geographic_aqi_scatter.png) | **Geographic Distribution** - Lat/Long scatter plot with AQI color mapping |
+
+#### 4. Pollutant Analysis
+| Plot | Description |
+|------|-------------|
+| ![Dominant Pollutant](plots/10_dominant_pollutant_pie.png) | **Dominant Pollutant Pie Chart** - Distribution of which pollutant dominates AQI |
+| ![Boxplots](plots/11_pollutant_boxplots.png) | **Pollutant Boxplots** - Box and whisker plots for all pollutant concentrations |
+| ![Violin Plots](plots/12_violin_by_aqi_category.png) | **Violin Plots by AQI Category** - Distribution of key pollutants across AQI buckets |
+
+#### 5. Normalized Data Analysis
+| Plot | Description |
+|------|-------------|
+| ![Normalized Dist](plots/13_normalized_distributions.png) | **Normalized Distributions** - Histograms of Min-Max normalized pollutant values |
+| ![Radar Chart](plots/14_radar_top_polluted_cities.png) | **Radar Chart** - Pollutant profile comparison for top 5 most polluted cities |
+
+#### 6. Statistical Summary
+| Plot | Description |
+|------|-------------|
+| ![Stats Table](plots/15_statistical_summary_table.png) | **Descriptive Statistics** - Table with count, mean, std, min, quartiles, max |
+| ![Missing Values](plots/16_missing_values.png) | **Missing Values** - Verification that all missing values have been filled |
+
+#### 7. Advanced Analysis
+| Plot | Description |
+|------|-------------|
+| ![PM Scatter](plots/17_pm_scatter_by_category.png) | **PM2.5 vs PM10 by Category** - Scatter plot colored by AQI bucket |
+| ![Ratios](plots/18_pollutant_ratios.png) | **Pollutant Ratios** - PM2.5/PM10 and NO₂/O₃ ratio distributions |
+| ![Joint Plot](plots/19_joint_pm25_aqi.png) | **Joint Distribution** - PM2.5 vs AQI with marginal distributions and regression |
+| ![State Heatmap](plots/20_state_pollutant_heatmap.png) | **State-Pollutant Heatmap** - Average pollutant levels by state (top 15) |
+
+### Running EDA
+
+```bash
+# Activate virtual environment
+source venv/bin/activate
+
+# Run EDA analysis
+python scripts/eda/eda_analysis.py
+```
+
+This generates all 20 plots in the `plots/` directory with detailed console output.
 
 ## 📊 ML Pipeline
 
